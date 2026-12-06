@@ -3,7 +3,6 @@ import { useState } from 'react'
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
   const [status, setStatus] = useState({ type: '', message: '' })
-  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -25,18 +24,12 @@ const Contact = () => {
       return
     }
 
-    setIsSubmitting(true)
-    setStatus({ type: '', message: '' })
+    const subject = encodeURIComponent(`Portfolio enquiry from ${formData.name.trim()}`)
+    const body = encodeURIComponent(`${formData.message.trim()}
 
-    // Simulate sending email notification
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setStatus({ 
-        type: 'success', 
-        message: 'Message sent successfully! L. Nithish Kumar Goud will get back to you shortly.' 
-      })
-      setFormData({ name: '', email: '', message: '' })
-    }, 1200)
+Reply to: ${formData.email.trim()}`)
+    window.location.href = `mailto:nanigoud191206@gmail.com?subject=${subject}&body=${body}`
+    setStatus({ type: 'info', message: 'Send the draft from your email app. Nothing has been sent from this site.' })
   }
 
   return (
@@ -50,15 +43,16 @@ const Contact = () => {
             Contact Me
           </h2>
           <p className="text-[#94a3b8] text-sm md:text-base leading-relaxed">
-            Have an opportunity, a project to discuss, or just want to say hi? Send a message below!
+            Have an opportunity, a project to discuss, or just want to say hi? Open a draft in your email app below.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5 bg-[#0f172a] p-8 rounded-2xl border border-white/5">
           {status.message && (
             <div 
+              role="status"
               className={`p-4 rounded-md text-sm font-medium ${
-                status.type === 'success' 
+                status.type === 'info'
                   ? 'bg-green-500/10 text-green-400 border border-green-500/20' 
                   : 'bg-red-500/10 text-red-400 border border-red-500/20'
               }`}
@@ -114,10 +108,9 @@ const Contact = () => {
 
           <button
             type="submit"
-            disabled={isSubmitting}
             className="w-full py-3 bg-[#38bdf8] text-[#020617] font-semibold text-sm rounded-md hover:bg-[#38bdf8]/90 transition-colors focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {isSubmitting ? 'Sending Message...' : 'Send Message'}
+            Open Email Draft
           </button>
         </form>
       </div>
